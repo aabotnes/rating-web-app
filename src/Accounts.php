@@ -18,6 +18,7 @@ final class Accounts
         if ($user === null) {
             return;
         }
+        $owned = array_map('intval', array_column($db->all('SELECT id FROM games WHERE owner_id = ?', [$userId]), 'id'));
         $db->transaction(function (Db $db) use ($user, $userId) {
             // Games they own go with them; in other games they stay on the scoreboard by name only.
             $db->run('DELETE FROM games WHERE owner_id = ?', [$userId]);
@@ -32,5 +33,8 @@ final class Accounts
             Avatars::remove($userId);
             $db->run('DELETE FROM users WHERE id = ?', [$userId]);
         });
+        foreach ($owned as $gameId) {
+            ItemPictures::removeGame($gameId);
+        }
     }
 }

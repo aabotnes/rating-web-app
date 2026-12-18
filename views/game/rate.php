@@ -10,6 +10,7 @@ $backTo = $back === 'results' ? 'results' : 'play';
     <span class="muted small"><?= e(mb_convert_case(Games::noun($game), MB_CASE_TITLE)) ?></span>
     <strong class="item-title"><?= e(Games::itemTitle($game, $item)) ?></strong>
     <?php if ((int) $game['blind'] !== 1 && $item['details']): ?><span class="muted"><?= e($item['details']) ?></span><?php endif ?>
+    <?php if ((int) $game['blind'] !== 1 && ($pic = App\ItemPictures::url($game, $item))): ?><img class="item-picture is-small" src="<?= e($pic) ?>" alt=""><?php endif ?>
   </div>
   <?php if ($given): ?><p class="muted small center"><?= e(t('rate.already')) ?></p><?php endif ?>
   <?= App\View::partial('game/_pad', compact('game', 'person', 'item', 'criteria', 'given', 'backTo')) ?>

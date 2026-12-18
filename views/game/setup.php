@@ -1,5 +1,6 @@
 <?php
 use App\Games;
+use App\ItemPictures;
 use App\Scale;
 
 /** @var array $game @var array $items @var array $people @var array $criteria */
@@ -47,13 +48,19 @@ $suggestions = $suggest !== '' && $suggest !== 'tpl.' . $game['template'] . '.su
         <li>
           <details class="edit-row">
             <summary>
+              <?php if ($pic = ItemPictures::url($game, $item)): ?><img class="item-thumb" src="<?= e($pic) ?>" alt="" loading="lazy"><?php endif ?>
               <span class="edit-name"><?= e($item['name']) ?></span>
               <?php if ($item['details']): ?><span class="muted small"><?= e($item['details']) ?></span><?php endif ?>
             </summary>
-            <form method="post" action="<?= e(url('/g/' . $gid . '/items/' . $item['id'])) ?>" class="edit-form">
+            <form method="post" action="<?= e(url('/g/' . $gid . '/items/' . $item['id'])) ?>" class="edit-form" enctype="multipart/form-data">
               <?= csrf_field() ?>
               <input type="text" name="name" value="<?= e($item['name']) ?>" maxlength="<?= Games::ITEM_MAX ?>" required aria-label="<?= e(t('setup.item_name')) ?>">
               <input type="text" name="details" value="<?= e($item['details'] ?? '') ?>" maxlength="200" placeholder="<?= e(t('setup.item_details')) ?>" aria-label="<?= e(t('setup.item_details')) ?>">
+              <label class="pic-pick"><span>📷 <?= e(t($item['picture'] ? 'picture.replace' : 'picture.add')) ?></span>
+                <input type="file" name="picture" accept="image/*" data-image-input></label>
+              <?php if ($item['picture']): ?>
+                <label class="check small"><input type="checkbox" name="remove_picture" value="1"><span><?= e(t('picture.remove')) ?></span></label>
+              <?php endif ?>
               <button class="btn btn-small btn-primary"><?= e(t('common.save')) ?></button>
             </form>
           </details>
@@ -73,13 +80,15 @@ $suggestions = $suggest !== '' && $suggest !== 'tpl.' . $game['template'] . '.su
   <?php else: ?>
     <p class="muted"><?= e(t('setup.no_items', ['noun' => $noun])) ?></p>
   <?php endif ?>
-  <form method="post" action="<?= e(url('/g/' . $gid . '/items')) ?>" class="add-form">
+  <form method="post" action="<?= e(url('/g/' . $gid . '/items')) ?>" class="add-form" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <textarea name="name" rows="1" maxlength="4000" required placeholder="<?= e(t('setup.item_placeholder', ['noun' => $noun])) ?>" aria-label="<?= e(t('setup.item_name')) ?>" data-grow></textarea>
     <input type="text" name="details" maxlength="200" placeholder="<?= e(t('setup.item_details')) ?>" aria-label="<?= e(t('setup.item_details')) ?>">
+    <label class="pic-pick btn"><span>📷 <?= e(t('picture.add')) ?></span>
+      <input type="file" name="picture" accept="image/*" data-image-input></label>
     <button class="btn btn-primary">+ <?= e(t('setup.add')) ?></button>
   </form>
-  <p class="muted small"><?= e(t('setup.items_hint')) ?></p>
+  <p class="muted small"><?= e(t('setup.items_hint')) ?> <?= e(t('picture.hint')) ?></p>
   <?php if ($suggestions): ?>
     <div class="suggestions">
       <span class="muted small"><?= e(t('setup.suggestions')) ?></span>

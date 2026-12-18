@@ -71,6 +71,7 @@ $rateUrl = static fn (array $p): string => url('/g/' . $gid . '/rate/' . $p['id'
     <span class="muted small"><?= e(mb_convert_case($noun, MB_CASE_TITLE)) ?></span>
     <strong class="item-title"><?= e(Games::itemTitle($game, $current)) ?></strong>
     <?php if ((int) $game['blind'] !== 1 && $current['details']): ?><span class="muted"><?= e($current['details']) ?></span><?php endif ?>
+    <?php if ((int) $game['blind'] !== 1 && ($pic = App\ItemPictures::url($game, $current))): ?><img class="item-picture" src="<?= e($pic) ?>" alt=""><?php endif ?>
   </div>
 
   <?php if ($itemResult): $ir = $itemResult['items'][0] ?? null; ?>
