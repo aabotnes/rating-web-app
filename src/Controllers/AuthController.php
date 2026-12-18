@@ -110,6 +110,13 @@ final class AuthController extends Controller
             } elseif ($db->value('SELECT 1 FROM users WHERE username = ?', [$username])) {
                 $errors[] = t('register.username_taken');
             }
+            if ($errors === [] && \App\SharedLogin::enabled()) {
+                // Already has an account in one of the other apps: that login works here too.
+                $conflict = \App\SharedLogin::conflict($username, $email);
+                if ($conflict !== null) {
+                    $errors[] = t($conflict === 'email' ? 'register.email_elsewhere' : 'register.username_taken');
+                }
+            }
         }
         if ($errors !== []) {
             back_with(array_values($errors), $input);
@@ -125,6 +132,9 @@ final class AuthController extends Controller
             'theme'           => \App\Prefs::theme(),
             'status'          => 'pending',
         ]);
+        if (\App\SharedLogin::enabled()) {
+            \App\SharedLogin::registered($userId);
+        }
 
         if (Mailer::enabled()) {
             Mailer::send(
@@ -205,6 +215,7 @@ final class AuthController extends Controller
             $db->run("UPDATE password_resets SET used_at = datetime('now') WHERE user_id = ? AND used_at IS NULL", [$row['user_id']]);
         });
         Auth::forgetDevices((int) $row['user_id']);
+        Auth::passwordChanged((int) $row['user_id']);
 
         Session::flash('success', t('reset.done'));
         redirect('/login');
