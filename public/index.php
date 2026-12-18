@@ -32,7 +32,7 @@ Security::enforceHttps();
 Security::redirectOldAddress();
 // Online games ask every few seconds whether anything changed: that only reads the login, so it skips the session lock.
 Session::start(Request::method() === 'GET'
-    && (bool) preg_match('#/g/\d+/state$#', Request::path()));
+    && (bool) preg_match('#/g/\d+/(state|items/\d+/picture)$#', Request::path()));
 I18n::init(Auth::user()['language'] ?? null);
 Security::sendHeaders();
 
@@ -76,6 +76,7 @@ $router->post('/g/{id}/items', [GameController::class, 'addItem']);
 $router->post('/g/{id}/items/{itemId}', [GameController::class, 'updateItem']);
 $router->post('/g/{id}/items/{itemId}/delete', [GameController::class, 'deleteItem']);
 $router->post('/g/{id}/items/{itemId}/move', [GameController::class, 'moveItem']);
+$router->get('/g/{id}/items/{itemId}/picture', [GameController::class, 'picture']);
 $router->post('/g/{id}/people', [GameController::class, 'addPerson']);
 $router->post('/g/{id}/people/{pid}', [GameController::class, 'updatePerson']);
 $router->post('/g/{id}/people/{pid}/delete', [GameController::class, 'deletePerson']);
@@ -89,6 +90,7 @@ $router->post('/g/{id}/reopen', [GameController::class, 'reopen']);
 $router->post('/g/{id}/to-setup', [GameController::class, 'toSetup']);
 $router->get('/g/{id}/rate/{pid}', [GameController::class, 'rateForm']);
 $router->post('/g/{id}/rate/{pid}', [GameController::class, 'rate']);
+$router->post('/g/{id}/tiers/{pid}', [GameController::class, 'rateTiers']);
 $router->post('/g/{id}/pass/{pid}', [GameController::class, 'pass']);
 $router->get('/g/{id}/results', [GameController::class, 'results']);
 $router->get('/g/{id}/results.csv', [GameController::class, 'csv']);

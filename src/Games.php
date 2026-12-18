@@ -175,7 +175,7 @@ final class Games
 
     // --- Setup ---------------------------------------------------------------
 
-    public static function addItem(array $game, string $name, string $details = ''): void
+    public static function addItem(array $game, string $name, string $details = ''): int
     {
         $db = App::db();
         $sort = (int) $db->value('SELECT COALESCE(MAX(sort), -1) + 1 FROM items WHERE game_id = ?', [$game['id']]);
@@ -187,8 +187,9 @@ final class Games
                 $row['code'] = self::code((int) $db->value('SELECT COUNT(*) FROM items WHERE game_id = ? AND code IS NOT NULL', [$game['id']]));
             }
         }
-        $db->insert('items', $row);
+        $id = $db->insert('items', $row);
         self::touch((int) $game['id']);
+        return $id;
     }
 
     public static function addParticipant(array $game, string $name, ?int $userId = null, ?string $color = null): int
@@ -372,6 +373,20 @@ final class Games
             $out[(int) $r['criterion_id']] = (float) $r['value'];
         }
         return $out;
+    }
+
+    /**
+     * Items in play that a person has already scored on one criterion, best first, for the tier board.
+     * @return list<array> item rows with an extra 'value'
+     */
+    public static function placed(array $game, int $pid, int $criterionId): array
+    {
+        return App::db()->all(
+            'SELECT i.*, r.value FROM items i JOIN ratings r ON r.item_id = i.id
+             WHERE i.game_id = ? AND i.play_pos IS NOT NULL AND r.participant_id = ? AND r.criterion_id = ?
+             ORDER BY r.value DESC, r.updated_at, i.play_pos',
+            [$game['id'], $pid, $criterionId]
+        );
     }
 
     /** Save one person's scores for an item (criterion id => value). */
