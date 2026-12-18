@@ -1,0 +1,26 @@
+# Apache (Web Station "Apache HTTP Server 2.4" back end): send every non-file request to index.php.
+# Works at the root of a domain and under a sub-folder or Web Station alias (e.g. /planner).
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Work out the folder the app is served from (e.g. /planner) and keep it in BASE.
+    RewriteCond %{REQUEST_URI}::$0 ^(/.+)/(.*)::\2$
+    RewriteRule .* - [E=BASE:%1]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ %{ENV:BASE}/index.php [QSA,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|woff2|svg|png|webp|ico)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+    # The app's service worker and manifest: always check for a newer version.
+    <FilesMatch "^(sw\.js|manifest\.json|offline\.html)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>

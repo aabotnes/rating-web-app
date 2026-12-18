@@ -1,0 +1,2 @@
+# Safety net in case data/ is ever exposed by a web server: deny everything.
+Require all denied

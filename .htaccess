@@ -1,0 +1,20 @@
+# The app's web folder is public/. If a web portal or alias points at this folder instead
+# (e.g. /web/rating rather than /web/rating/public), send every request into public/
+# so the app still works and the code, config.php and data/ are never served.
+Options -Indexes
+DirectoryIndex disabled
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # The URL folder this is served from (e.g. /vault), so it also works under an alias.
+    RewriteCond %{REQUEST_URI}::$0 ^(/.+)/(.*)::\2$
+    RewriteRule .* - [E=APP_BASE:%1]
+
+    RewriteRule ^public/ - [L]
+    RewriteRule ^(.*)$ %{ENV:APP_BASE}/public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
