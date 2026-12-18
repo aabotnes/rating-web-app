@@ -41,6 +41,7 @@ $maxTotal = $game['result_method'] === 'total' ? max(1.0, ...array_map(static fn
     <?php foreach ([1, 0, 2] as $slot): if (!isset($podium[$slot])) continue; $it = $podium[$slot]; ?>
       <div class="podium-step place-<?= (int) $it['rank'] ?>">
         <span class="podium-medal" aria-hidden="true"><?= $medal[(int) $it['rank']] ?? '' ?></span>
+        <?php if ($pic = App\ItemPictures::url($game, $it)): ?><img class="podium-pic" src="<?= e($pic) ?>" alt=""><?php endif ?>
         <strong class="podium-name"><?= e($title($it)) ?></strong>
         <span class="podium-score"><?= e($score($it['score'])) ?></span>
         <span class="podium-block"><?= (int) $it['rank'] ?></span>
@@ -57,6 +58,7 @@ $maxTotal = $game['result_method'] === 'total' ? max(1.0, ...array_map(static fn
         <details>
           <summary>
             <span class="lb-rank"><?= $it['rank'] !== null ? ($medal[(int) $it['rank']] ?? (int) $it['rank'] . '.') : '–' ?></span>
+            <?php if ($pic = App\ItemPictures::url($game, $it)): ?><img class="lb-pic" src="<?= e($pic) ?>" alt="" loading="lazy"><?php endif ?>
             <span class="lb-name"><?= e($title($it)) ?>
               <?php if ($it['details']): ?><small class="muted"><?= e($it['details']) ?></small><?php endif ?></span>
             <span class="lb-score"><?= e($score($it['score'])) ?></span>
@@ -64,6 +66,7 @@ $maxTotal = $game['result_method'] === 'total' ? max(1.0, ...array_map(static fn
                       value="<?= e($it['score'] === null ? 0 : ($game['result_method'] === 'total' ? $it['score'] : $it['score'] - Scale::min($scale))) ?>" aria-hidden="true"></progress>
           </summary>
           <div class="lb-detail">
+            <?php if ($pic = App\ItemPictures::url($game, $it)): ?><img class="item-picture is-small" src="<?= e($pic) ?>" alt="" loading="lazy"><?php endif ?>
             <ul class="score-chips">
               <?php foreach ($people as $p): $v = $r['matrix'][$iid][(int) $p['id']] ?? null; ?>
                 <li class="c-<?= e($p['color']) ?>"><span class="dot" aria-hidden="true"></span><?= e($p['name']) ?> <strong><?= e($v === null ? '–' : $score($v)) ?></strong>

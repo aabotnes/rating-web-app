@@ -175,7 +175,7 @@ final class Games
 
     // --- Setup ---------------------------------------------------------------
 
-    public static function addItem(array $game, string $name, string $details = ''): void
+    public static function addItem(array $game, string $name, string $details = ''): int
     {
         $db = App::db();
         $sort = (int) $db->value('SELECT COALESCE(MAX(sort), -1) + 1 FROM items WHERE game_id = ?', [$game['id']]);
@@ -187,8 +187,9 @@ final class Games
                 $row['code'] = self::code((int) $db->value('SELECT COUNT(*) FROM items WHERE game_id = ? AND code IS NOT NULL', [$game['id']]));
             }
         }
-        $db->insert('items', $row);
+        $id = $db->insert('items', $row);
         self::touch((int) $game['id']);
+        return $id;
     }
 
     public static function addParticipant(array $game, string $name, ?int $userId = null, ?string $color = null): int

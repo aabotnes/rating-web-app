@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Games;
+use App\ItemPictures;
 use App\Request;
 use App\Results;
 use App\Scale;
@@ -210,7 +211,13 @@ final class GameController extends Controller
                 Session::flash('errors', [t('game.err_too_many', ['max' => Games::MAX_ITEMS])]);
                 break;
             }
-            Games::addItem($game, mb_substr($line, 0, Games::ITEM_MAX), count($lines) === 1 ? mb_substr(trim(Request::input('details')), 0, 200) : '');
+            $newId = Games::addItem($game, mb_substr($line, 0, Games::ITEM_MAX), count($lines) === 1 ? mb_substr(trim(Request::input('details')), 0, 200) : '');
+            if (count($lines) === 1 && $this->hasUpload()) {
+                $err = ItemPictures::save(Games::item($game, $newId), $_FILES['picture']);
+                if ($err !== null) {
+                    Session::flash('errors', [$err]);
+                }
+            }
             $game = Games::find((int) $game['id']);
             $count++;
         }
@@ -227,9 +234,34 @@ final class GameController extends Controller
                 'name' => mb_substr($name, 0, Games::ITEM_MAX),
                 'details' => mb_substr(trim(Request::input('details')), 0, 200) ?: null,
             ], 'id = :id', ['id' => $item['id']]);
+            if ($this->hasUpload()) {
+                $err = ItemPictures::save($item, $_FILES['picture']);
+                if ($err !== null) {
+                    Session::flash('errors', [$err]);
+                }
+            } elseif (Request::input('remove_picture') === '1') {
+                ItemPictures::remove($item);
+            }
             Games::touch((int) $game['id']);
         }
         $this->back($game, '/setup#items');
+    }
+
+    private function hasUpload(): bool
+    {
+        return isset($_FILES['picture']) && is_array($_FILES['picture'])
+            && ($_FILES['picture']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+    }
+
+    /** An item's picture. In a blind game the others only see it once the game is over. */
+    public function picture(string $id, string $itemId): void
+    {
+        [$game, $user] = $this->load($id);
+        $item = Games::item($game, (int) $itemId);
+        if ($item === null || ((int) $game['blind'] === 1 && $game['status'] !== 'finished' && !Games::isOwner($game, $user))) {
+            $this->notFound();
+        }
+        ItemPictures::send($item['picture'] ?? null);
     }
 
     public function deleteItem(string $id, string $itemId): void
@@ -237,6 +269,10 @@ final class GameController extends Controller
         [$game] = $this->owned($id);
         if ((int) $game['current_item_id'] === (int) $itemId) {
             \App\App::db()->run('UPDATE games SET current_item_id = NULL, show_item_result = 0 WHERE id = ?', [$game['id']]);
+        }
+        $item = Games::item($game, (int) $itemId);
+        if ($item !== null) {
+            ItemPictures::deleteFile($item['picture'] ?? null);
         }
         \App\App::db()->run('DELETE FROM items WHERE id = ? AND game_id = ?', [(int) $itemId, $game['id']]);
         Games::touch((int) $game['id']);
@@ -513,7 +549,10 @@ final class GameController extends Controller
                 $db->insert('criteria', ['game_id' => $newId, 'name' => $c['name'], 'weight' => $c['weight'], 'sort' => $c['sort']]);
             }
             foreach (Games::items((int) $game['id']) as $i) {
-                $db->insert('items', ['game_id' => $newId, 'name' => $i['name'], 'details' => $i['details'], 'sort' => $i['sort']]);
+                $newItem = $db->insert('items', ['game_id' => $newId, 'name' => $i['name'], 'details' => $i['details'], 'sort' => $i['sort']]);
+                if (!empty($i['picture'])) {
+                    $db->run('UPDATE items SET picture = ? WHERE id = ?', [ItemPictures::copy($i['picture'], $newId, $newItem), $newItem]);
+                }
             }
             foreach (Games::participants((int) $game['id']) as $p) {
                 $db->insert('participants', ['game_id' => $newId, 'user_id' => $p['user_id'], 'name' => $p['name'], 'color' => $p['color'], 'sort' => $p['sort']]);
@@ -528,6 +567,7 @@ final class GameController extends Controller
     {
         [$game] = $this->owned($id);
         \App\App::db()->run('DELETE FROM games WHERE id = ?', [$game['id']]);
+        ItemPictures::removeGame((int) $game['id']);
         Session::flash('success', t('game.deleted', ['name' => $game['name']]));
         redirect('/');
     }

@@ -24,6 +24,11 @@
     });
   });
 
+  // Picture picked: tick the button (the picture itself is shrunk by app.js before sending).
+  document.querySelectorAll('.pic-pick input[type="file"]').forEach((input) => {
+    input.addEventListener('change', () => input.closest('.pic-pick').classList.toggle('has-file', input.files.length > 0));
+  });
+
   // --- Rating pad: slider shows its value; a pad is sent only once ---------------------
   document.querySelectorAll('[data-slider]').forEach((range) => {
     const out = range.closest('.pad-slider')?.querySelector('[data-slider-out]');

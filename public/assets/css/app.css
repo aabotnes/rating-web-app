@@ -1810,3 +1810,16 @@ a.name-btn:hover { background: color-mix(in srgb, var(--c) 12%, var(--surface));
   .pad-btn { min-height: 56px; font-size: 1.4rem; }
   .lb-detail { padding-left: 0; }
 }
+
+/* Item pictures */
+.item-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; flex: none; }
+.item-picture { max-width: min(100%, 420px); max-height: 38vh; object-fit: contain; border-radius: var(--radius); margin-top: 10px; box-shadow: var(--shadow); }
+.item-picture.is-small { max-height: 200px; max-width: min(100%, 260px); margin-top: 0; }
+.pic-pick { position: relative; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; overflow: hidden; }
+.pic-pick input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.pic-pick.has-file span::after { content: " ✓"; color: var(--good); }
+.edit-form .pic-pick { border: 1px dashed var(--border); border-radius: 999px; padding: 6px 12px; font-size: .9rem; }
+.lb-row summary { grid-template-columns: 3rem auto 1fr auto; grid-template-areas: "rank pic name score" "rank bar bar bar"; }
+.lb-pic { grid-area: pic; width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
+.lb-row summary:not(:has(.lb-pic)) { grid-template-areas: "rank name name score" "rank bar bar bar"; }
+.podium-pic { width: 100%; max-width: 120px; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-small); }
