@@ -164,7 +164,7 @@ $rateUrl = static fn (array $p): string => url('/g/' . $gid . '/rate/' . $p['id'
           <button class="btn btn-small">+ <?= e(t('setup.add')) ?></button>
         </form>
       <?php endif ?>
-      <ol class="item-status">
+      <ol class="play-items">
         <?php foreach ($items as $i): $isCur = $current && (int) $i['id'] === (int) $current['id']; ?>
           <li class="<?= $isCur ? 'is-current' : ((int) $i['done'] === 1 ? 'is-done' : '') ?>">
             <?php if ($game['item_order'] === 'free' && !$isCur): ?>
