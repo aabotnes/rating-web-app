@@ -14,6 +14,11 @@ $slider = Scale::usesSlider($scale);
 $oneTap = count($criteria) === 1 && !$slider;
 $action = url('/g/' . $game['id'] . '/rate/' . $person['id']);
 $tiers = $scale['type'] === 'tiers';
+if ($tiers && count($criteria) === 1) {
+    echo App\View::partial('game/_tierboard', ['game' => $game, 'person' => $person, 'item' => $item,
+        'criterion' => $criteria[0], 'backTo' => $backTo ?? 'play']);
+    return;
+}
 ?>
 <form method="post" action="<?= e($action) ?>" class="pad<?= $oneTap ? ' pad-onetap' : '' ?>" data-pad>
   <?= csrf_field() ?>

@@ -90,6 +90,7 @@ $router->post('/g/{id}/reopen', [GameController::class, 'reopen']);
 $router->post('/g/{id}/to-setup', [GameController::class, 'toSetup']);
 $router->get('/g/{id}/rate/{pid}', [GameController::class, 'rateForm']);
 $router->post('/g/{id}/rate/{pid}', [GameController::class, 'rate']);
+$router->post('/g/{id}/tiers/{pid}', [GameController::class, 'rateTiers']);
 $router->post('/g/{id}/pass/{pid}', [GameController::class, 'pass']);
 $router->get('/g/{id}/results', [GameController::class, 'results']);
 $router->get('/g/{id}/results.csv', [GameController::class, 'csv']);
