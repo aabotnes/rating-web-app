@@ -25,9 +25,11 @@ $chip = static function (array $it, ?float $value) use ($game, $blind, $item): s
     $isCur = (int) $it['id'] === (int) $item['id'];
     $title = Games::itemTitle($game, $it);
     $pic = $blind ? null : ItemPictures::url($game, $it);
+    // No picture (or blind): show a letter. Blind games have their code; otherwise the letter of its place in play.
+    $letter = $blind && ($it['code'] ?? '') !== '' ? (string) $it['code'] : Games::code((int) $it['play_pos']);
     $inner = $pic
-        ? '<img src="' . e($pic) . '" alt="" draggable="false"><span class="tb-cap">' . e($title) . '</span>'
-        : '<span class="tb-text' . (mb_strlen($title) <= 3 ? ' is-short' : '') . '">' . e($title) . '</span>';
+        ? '<img src="' . e($pic) . '" alt="" draggable="false">'
+        : '<span class="tb-text is-short">' . e($letter) . '</span>';
     return '<button type="button" class="tb-chip' . ($pic ? ' has-pic' : '') . ($isCur ? ' is-current is-selected' : '') . '" data-chip title="' . e($title) . '">'
         . $inner
         . '<input type="hidden" name="t[' . (int) $it['id'] . ']" value="' . ($value === null ? '' : e($value)) . '">'
