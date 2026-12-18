@@ -95,7 +95,7 @@ final class SettingsController extends Controller
         $current = Request::raw('password_current');
         $new = Request::raw('password_new');
 
-        if (!password_verify($current, $user['password_hash'])) {
+        if (!Auth::verifyPassword($user, $current)) {
             back_with([t('settings.wrong_password')]);
         }
         if ($error = Validator::password($new)) {
@@ -104,6 +104,7 @@ final class SettingsController extends Controller
 
         App::db()->update('users', ['password_hash' => Auth::hashPassword($new)], 'id = :id', ['id' => $user['id']]);
         Auth::forgetDevices((int) $user['id']);
+        Auth::passwordChanged((int) $user['id']);
         Session::regenerate();
         Session::flash('success', t('settings.password_changed'));
         redirect('/settings');

@@ -29,9 +29,13 @@ if (-not $Install) {
 
 # Single files. config.sample.php only: the real config.php is made on the NAS.
 # .htaccess forwards to public/ when the portal points at the app folder instead.
-foreach ($file in '.htaccess', 'config.sample.php', 'README.md', 'LICENSE') {
+foreach ($file in '.htaccess', 'config.sample.php', 'README.md', 'LICENSE', 'SHARED-LOGIN.md') {
     Copy-Item (Join-Path $root $file) (Join-Path $stage $file)
 }
+
+# The shared-login merge script (see SHARED-LOGIN.md).
+New-Item -ItemType Directory -Force -Path (Join-Path $stage 'bin') | Out-Null
+Copy-Item (Join-Path $root 'bin\merge-accounts.php') (Join-Path $stage 'bin\merge-accounts.php')
 
 # An empty data/ folder with its safety net; the database is created on first visit.
 New-Item -ItemType Directory -Force -Path (Join-Path $stage 'data') | Out-Null

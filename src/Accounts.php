@@ -18,6 +18,9 @@ final class Accounts
         if ($user === null) {
             return;
         }
+        if (SharedLogin::enabled()) {
+            SharedLogin::deleted($userId);
+        }
         $db->transaction(function (Db $db) use ($user, $userId) {
             // Games they own go with them; in other games they stay on the scoreboard by name only.
             $db->run('DELETE FROM games WHERE owner_id = ?', [$userId]);

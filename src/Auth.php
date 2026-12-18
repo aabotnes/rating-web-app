@@ -18,14 +18,27 @@ final class Auth
         }
         self::$loaded = true;
 
+        $shared = SharedLogin::enabled();
         $id = Session::get('user_id');
         if (is_int($id)) {
             self::$user = self::activeUser($id);
-            if (self::$user === null) {
-                self::logout();
+            // Signed in through the shared login, which has since ended (signed out in another app).
+            if (self::$user !== null && $shared && Session::get('shared_login') === true && !SharedLogin::isCurrent($id)) {
+                self::$user = null;
             }
-        } elseif (is_string($_COOKIE[self::REMEMBER_COOKIE] ?? null)) {
+            if (self::$user === null) {
+                self::endLocalSession();
+            }
+        } elseif (!$shared && is_string($_COOKIE[self::REMEMBER_COOKIE] ?? null)) {
             self::$user = self::fromRememberCookie($_COOKIE[self::REMEMBER_COOKIE]);
+        }
+        // Signed in to one of the other apps: signed in here too.
+        if (self::$user === null && $shared && ($user = SharedLogin::userFromCookie()) !== null) {
+            Session::regenerate();
+            Session::set('user_id', (int) $user['id']);
+            Session::set('shared_login', true);
+            App::db()->update('users', ['last_login_at' => gmdate('Y-m-d H:i:s')], 'id = :id', ['id' => $user['id']]);
+            self::$user = self::activeUser((int) $user['id']);
         }
         return self::$user;
     }
@@ -60,6 +73,9 @@ final class Auth
      */
     public static function attempt(string $identifier, string $password): array
     {
+        if (SharedLogin::enabled()) {
+            return SharedLogin::attempt($identifier, $password);
+        }
         $user = App::db()->one(
             'SELECT * FROM users WHERE username = :id OR email = :id LIMIT 1',
             ['id' => $identifier]
@@ -85,7 +101,11 @@ final class Auth
         Session::regenerate();
         Session::set('user_id', (int) $user['id']);
         App::db()->update('users', ['last_login_at' => gmdate('Y-m-d H:i:s')], 'id = :id', ['id' => $user['id']]);
-        if ($remember) {
+        if (SharedLogin::enabled()) {
+            // One sign-in for all the apps; "remember me" is kept by the shared login cookie.
+            SharedLogin::start($user, $remember);
+            Session::set('shared_login', true);
+        } elseif ($remember) {
             self::issueRememberToken((int) $user['id']);
         }
         self::$user = self::activeUser((int) $user['id']);
@@ -93,6 +113,14 @@ final class Auth
     }
 
     public static function logout(): void
+    {
+        if (SharedLogin::enabled()) {
+            SharedLogin::end(); // signs out of every app in this browser
+        }
+        self::endLocalSession();
+    }
+
+    private static function endLocalSession(): void
     {
         $cookie = $_COOKIE[self::REMEMBER_COOKIE] ?? null;
         if (is_string($cookie)) {
@@ -108,6 +136,22 @@ final class Auth
     public static function forgetDevices(int $userId): void
     {
         App::db()->run('DELETE FROM remember_tokens WHERE user_id = ?', [$userId]);
+    }
+
+    /** Checks a signed-in user's password (the shared one when shared login is on). */
+    public static function verifyPassword(array $user, string $password): bool
+    {
+        return SharedLogin::enabled()
+            ? SharedLogin::verifyFor($user, $password)
+            : password_verify($password, (string) $user['password_hash']);
+    }
+
+    /** After a user's password changed: with shared login it becomes their password in every app. */
+    public static function passwordChanged(int $userId): void
+    {
+        if (SharedLogin::enabled()) {
+            SharedLogin::passwordChanged($userId);
+        }
     }
 
     /** Reload the signed-in user after their row changed. */

@@ -41,4 +41,14 @@ return [
 
     // Currency for new vaults (each vault can change its own): NOK | SEK | DKK | EUR | USD | GBP
     'currency'         => 'NOK',
+
+    // One login for all the Abot apps on the NAS (AbotVault, planner, AbotRate). null = off: this app
+    // keeps its own logins. See SHARED-LOGIN.md before switching it on.
+    // 'shared_login' => [
+    //     'db'            => '/volume1/abot-accounts/accounts.sqlite', // the same file in every app
+    //     'app'           => 'rating',                                  // vault | planner | rating
+    //     'cookie_domain' => 'abotnas.myds.me',                        // the parent domain of all apps
+    //     'auto_approve'  => true,                                     // approved in another app = approved here
+    // ],
+    'shared_login'     => null,
 ];
