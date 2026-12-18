@@ -42,9 +42,22 @@ $games = Games::forUser((int) $user['id']);
 
 <section>
   <h2><?= e(t('home.new_title')) ?></h2>
+  <form method="post" action="<?= e(url('/games')) ?>">
+    <?= csrf_field() ?>
+    <input type="hidden" name="template" value="blank">
+    <button class="card new-game-card">
+      <span class="new-game-plus" aria-hidden="true">+</span>
+      <span class="new-game-body">
+        <strong><?= e(t('home.new_blank')) ?></strong>
+        <span class="muted small"><?= e(t('home.new_blank_about')) ?></span>
+      </span>
+    </button>
+  </form>
+
+  <h3 class="template-head"><?= e(t('home.templates_title')) ?></h3>
   <p class="muted small"><?= e(t('home.new_intro')) ?></p>
   <div class="template-grid">
-    <?php foreach (Games::templates() as $key => $tpl): ?>
+    <?php foreach (Games::templates() as $key => $tpl): if ($key === 'blank') continue; ?>
       <form method="post" action="<?= e(url('/games')) ?>">
         <?= csrf_field() ?>
         <input type="hidden" name="template" value="<?= e($key) ?>">

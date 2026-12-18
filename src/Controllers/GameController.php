@@ -477,6 +477,44 @@ final class GameController extends Controller
         $this->afterRate($game, $item);
     }
 
+    /**
+     * The tier board: the current item plus every item this person placed before, in one go.
+     * t[itemId] = tier value; an item left out keeps its old tier.
+     */
+    public function rateTiers(string $id, string $pid): void
+    {
+        [$game, $user, $p, $item] = $this->rateTarget($id, $pid);
+        $scale = $game['scale_def'];
+        $criteria = Games::criteria((int) $game['id']);
+        if ($scale['type'] !== 'tiers' || count($criteria) !== 1) {
+            $this->forbidden();
+        }
+        $cid = (int) $criteria[0]['id'];
+        $moves = [];
+        foreach ((array) ($_POST['t'] ?? []) as $itemId => $raw) {
+            if ($raw === null || $raw === '') {
+                continue;
+            }
+            $target = Games::item($game, (int) $itemId);
+            if ($target === null || $target['play_pos'] === null) {
+                continue;
+            }
+            $v = (float) str_replace(',', '.', (string) $raw);
+            if (!Scale::isValid($scale, $v)) {
+                back_with([t('rate.err_value')]);
+            }
+            $moves[(int) $target['id']] = $v;
+        }
+        if (!isset($moves[(int) $item['id']]) && !Games::ratingsOf((int) $item['id'], (int) $p['id'])) {
+            back_with([t('rate.err_missing')]);
+        }
+        foreach ($moves as $itemId => $v) {
+            Games::rate($game, $itemId, (int) $p['id'], [$cid => $v]);
+        }
+        Session::flash('success', t('rate.saved', ['name' => $p['name']]));
+        $this->afterRate($game, $item);
+    }
+
     public function pass(string $id, string $pid): void
     {
         [$game, $user, $p, $item] = $this->rateTarget($id, $pid);

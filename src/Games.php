@@ -375,6 +375,20 @@ final class Games
         return $out;
     }
 
+    /**
+     * Items in play that a person has already scored on one criterion, best first, for the tier board.
+     * @return list<array> item rows with an extra 'value'
+     */
+    public static function placed(array $game, int $pid, int $criterionId): array
+    {
+        return App::db()->all(
+            'SELECT i.*, r.value FROM items i JOIN ratings r ON r.item_id = i.id
+             WHERE i.game_id = ? AND i.play_pos IS NOT NULL AND r.participant_id = ? AND r.criterion_id = ?
+             ORDER BY r.value DESC, r.updated_at, i.play_pos',
+            [$game['id'], $pid, $criterionId]
+        );
+    }
+
     /** Save one person's scores for an item (criterion id => value). */
     public static function rate(array $game, int $itemId, int $pid, array $values): void
     {
