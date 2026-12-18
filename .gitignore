@@ -1,0 +1,7 @@
+/config.php
+/data/*
+!/data/.htaccess
+/vendor/
+.DS_Store
+Thumbs.db
+/dist/

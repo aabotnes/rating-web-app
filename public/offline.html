@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>AbotRate · Offline</title>
+<style>
+  :root { --bg: #f4f6fb; --card: #fff; --text: #1c2129; --muted: #5f6b7a; --accent: #3f6fe0; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #15181d; --card: #1e2229; --text: #e8ebf0; --muted: #a1a9b5; --accent: #6d93f2; } }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+         background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 360px; text-align: center; background: var(--card); padding: 28px 24px; border-radius: 16px;
+         box-shadow: 0 6px 24px rgba(0, 0, 0, .12); }
+  img { width: 72px; height: 72px; }
+  h1 { font-size: 1.3rem; margin: 12px 0 6px; }
+  p { color: var(--muted); margin: 0 0 6px; line-height: 1.45; }
+  a { display: inline-block; margin-top: 16px; padding: 10px 22px; border-radius: 999px; background: var(--accent);
+      color: #fff; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <img src="assets/icons/icon-192.png" alt="">
+  <h1>You're offline</h1>
+  <p>AbotRate needs a connection to show your vaults.</p>
+  <p lang="nb">Du er frakoblet. AbotRate trenger nett for å vise hvelvene dine.</p>
+  <a href="./">Try again · Prøv igjen</a>
+</main>
+</body>
+</html>
