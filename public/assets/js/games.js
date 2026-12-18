@@ -181,32 +181,134 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
   }
 
-  // --- Results: reveal one place at a time, from the bottom up -----------------------
+  // --- Results: reveal one place at a time, from the bottom up; the top three on a stage ---
+  const page = document.querySelector('.results[data-game]');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Confetti on a canvas over the page (no library).
+  const confetti = (opts = {}) => {
+    if (calm) return;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'confetti';
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const size = () => { canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    size();
+    window.addEventListener('resize', size);
+    const colors = ['#f6d65b', '#e0457b', '#2b9de0', '#8cc63e', '#f0643c', '#6457d9', '#ffffff'];
+    const parts = [];
+    const burst = (x, y, n, spread) => {
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * spread;
+        const v = 7 + Math.random() * 9;
+        parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
+          w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, c: colors[(Math.random() * colors.length) | 0], life: 0 });
+      }
+    };
+    const W = innerWidth, H = innerHeight;
+    burst(W * 0.2, H * 0.9, opts.big ? 120 : 60, 1.2);
+    burst(W * 0.8, H * 0.9, opts.big ? 120 : 60, 1.2);
+    if (opts.big) {
+      setTimeout(() => burst(W * 0.5, H * 0.7, 140, 2.2), 450);
+      setTimeout(() => { burst(W * 0.1, H * 0.95, 70, 1); burst(W * 0.9, H * 0.95, 70, 1); }, 1100);
+    }
+    const start = performance.now();
+    const tick = (now) => {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      for (const p of parts) {
+        p.life++; p.vy += 0.25; p.vx *= 0.99; p.vy *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.life / 8)));
+        ctx.restore();
+      }
+      if (now - start < 6000 && parts.some((p) => p.y < innerHeight + 40)) requestAnimationFrame(tick);
+      else { window.removeEventListener('resize', size); canvas.remove(); }
+    };
+    requestAnimationFrame(tick);
+  };
+
+  // The stage: a card shakes with a drum roll, flips, and shows the place, picture, name and score.
+  const stage = (row) => new Promise((resolve) => {
+    const rank = Number(row.dataset.rank);
+    const medal = { 1: '🥇', 2: '🥈', 3: '🥉' }[rank] || '';
+    const el = document.createElement('div');
+    el.className = 'stage place-' + rank;
+    el.innerHTML = '<div class="stage-inner"><p class="stage-head"></p><div class="stage-card"><div class="stage-front">🥁</div>'
+      + '<div class="stage-back"><span class="stage-medal"></span><img class="stage-pic" alt="" hidden><strong class="stage-name"></strong><span class="stage-score"></span></div></div>'
+      + '<button type="button" class="btn btn-primary btn-big stage-go" hidden></button></div>';
+    el.querySelector('.stage-head').textContent = rank === 1 ? page.dataset.winnerText : page.dataset.placeText.replace('{n}', rank);
+    el.querySelector('.stage-medal').textContent = medal;
+    el.querySelector('.stage-name').textContent = row.dataset.name;
+    el.querySelector('.stage-score').textContent = row.dataset.score;
+    if (row.dataset.pic) { const img = el.querySelector('.stage-pic'); img.src = row.dataset.pic; img.hidden = false; }
+    const go = el.querySelector('.stage-go');
+    go.textContent = page.dataset.continueText;
+    document.body.appendChild(el);
+    document.body.classList.add('has-stage');
+    requestAnimationFrame(() => el.classList.add('is-in'));
+    const wait = calm ? 300 : (rank === 1 ? 2600 : 1600);
+    setTimeout(() => {
+      el.classList.add('is-flipped');
+      if (rank === 1) confetti({ big: true });
+      else if (!calm) confetti();
+      setTimeout(() => { go.hidden = false; go.focus(); }, 500);
+    }, wait);
+    const close = () => {
+      el.classList.remove('is-in');
+      document.body.classList.remove('has-stage');
+      setTimeout(() => el.remove(), 300);
+      resolve();
+    };
+    go.addEventListener('click', close);
+  });
+
   const results = document.querySelector('[data-reveal]');
   if (results) {
     const bar = results.querySelector('[data-reveal-bar]');
+    const nextBtn = results.querySelector('[data-reveal-next]');
     const rows = Array.from(results.querySelectorAll('[data-reveal-step]'))
       .sort((a, b) => Number(a.dataset.revealStep) - Number(b.dataset.revealStep));
     results.classList.add('is-revealing');
     rows.forEach((r) => r.classList.add('is-hidden'));
     bar.hidden = false;
-    const done = () => {
+    let busy = false;
+    const done = (party) => {
       results.classList.remove('is-revealing');
       bar.hidden = true;
       rows.forEach((r) => r.classList.remove('is-hidden'));
+      results.querySelector('.podium')?.classList.add('is-rising');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (party) setTimeout(() => confetti({ big: true }), 700);
     };
     let next = 0;
-    results.querySelector('[data-reveal-next]').addEventListener('click', () => {
-      if (next >= rows.length) { done(); return; }
+    nextBtn.addEventListener('click', async () => {
+      if (busy) return;
+      if (next >= rows.length) { done(false); return; }
       const row = rows[next++];
+      const rank = Number(row.dataset.rank);
+      if (rank >= 1 && rank <= 3) {
+        busy = true;
+        await stage(row);
+        busy = false;
+      }
       row.classList.remove('is-hidden');
       row.classList.add('just-revealed');
       row.scrollIntoView({ behavior: 'smooth', block: 'center' });
       if (next >= rows.length) {
-        results.querySelector('[data-reveal-next]').textContent = '🏆 ' + (results.dataset.revealDone || '🏆');
+        nextBtn.textContent = '🏆 ' + (results.dataset.revealDone || '');
       }
     });
-    results.querySelector('[data-reveal-all]').addEventListener('click', done);
+    results.querySelector('[data-reveal-all]').addEventListener('click', () => done(true));
+  } else if (page && page.hasAttribute('data-finished')) {
+    // Results without the step-by-step reveal (e.g. players on their own phones): the podium rises
+    // with a burst of confetti, the first time this game's results are opened on this device.
+    page.querySelector('.podium')?.classList.add('is-rising');
+    const key = 'celebrated-' + page.dataset.game;
+    let seen = false;
+    try { seen = localStorage.getItem(key) === '1'; localStorage.setItem(key, '1'); } catch { /* private mode */ }
+    if (!seen) setTimeout(() => confetti({ big: true }), 900);
   }
+  // Tap the podium for another round of confetti.
+  document.querySelector('[data-celebrate]')?.addEventListener('click', () => confetti({ big: true }));
 })();

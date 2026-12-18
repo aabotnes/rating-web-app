@@ -21,7 +21,9 @@ $multi = count($r['criteria']) > 1;
 $max = Scale::max($scale);
 $maxTotal = $game['result_method'] === 'total' ? max(1.0, ...array_map(static fn ($i) => (float) ($i['score'] ?? 0), $items ?: [['score' => 1]])) : $max;
 ?>
-<div class="results"<?= $reveal && count($ranked) > 1 ? ' data-reveal data-reveal-done="' . e(t('results.reveal_done')) . '"' : '' ?>>
+<div class="results"<?= $reveal && count($ranked) > 1 ? ' data-reveal data-reveal-done="' . e(t('results.reveal_done')) . '"' : '' ?>
+     data-game="<?= $gid ?>"<?= $finished ? ' data-finished' : '' ?> data-place-text="<?= e(t('results.place')) ?>"
+     data-winner-text="<?= e(t('results.winner')) ?>" data-continue-text="<?= e(t('results.continue')) ?>">
 
 <div class="game-head">
   <h1><span aria-hidden="true"><?= e($tpl['icon']) ?></span> <?= e($game['name']) ?></h1>
@@ -37,7 +39,7 @@ $maxTotal = $game['result_method'] === 'total' ? max(1.0, ...array_map(static fn
 </div>
 
 <?php if ($podium): ?>
-  <section class="podium" data-reveal-podium>
+  <section class="podium" data-reveal-podium data-celebrate title="🎉">
     <?php foreach ([1, 0, 2] as $slot): if (!isset($podium[$slot])) continue; $it = $podium[$slot]; ?>
       <div class="podium-step place-<?= (int) $it['rank'] ?>">
         <span class="podium-medal" aria-hidden="true"><?= $medal[(int) $it['rank']] ?? '' ?></span>
@@ -54,7 +56,8 @@ $maxTotal = $game['result_method'] === 'total' ? max(1.0, ...array_map(static fn
   <h2><?= e(t('results.leaderboard')) ?></h2>
   <ol class="leaderboard">
     <?php foreach ($items as $idx => $it): $iid = (int) $it['id']; ?>
-      <li class="lb-row<?= $it['rank'] !== null && $it['rank'] <= 3 ? ' top-' . (int) $it['rank'] : '' ?>" data-reveal-step="<?= count($items) - $idx ?>">
+      <li class="lb-row<?= $it['rank'] !== null && $it['rank'] <= 3 ? ' top-' . (int) $it['rank'] : '' ?>" data-reveal-step="<?= count($items) - $idx ?>"
+          data-rank="<?= (int) ($it['rank'] ?? 0) ?>" data-name="<?= e($title($it)) ?>" data-score="<?= e($score($it['score'])) ?>"<?php if ($rowPic = App\ItemPictures::url($game, $it)): ?> data-pic="<?= e($rowPic) ?>"<?php endif ?>>
         <details>
           <summary>
             <span class="lb-rank"><?= $it['rank'] !== null ? ($medal[(int) $it['rank']] ?? (int) $it['rank'] . '.') : '–' ?></span>

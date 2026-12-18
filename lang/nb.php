@@ -1258,4 +1258,7 @@ Hvis du ikke ba om dette, kan du se bort fra e-posten.',
     'home.new_blank_about' => 'Start helt fra bunnen: gi det et navn, legg inn det dere skal rangere, og velg skala.',
     'home.templates_title' => 'Eller start fra en mal',
     'home.new_intro' => 'Ferdige eksempler. Alt kan endres før dere starter.',
+    'results.place' => '{n}. plass',
+    'results.winner' => 'Og vinneren er …',
+    'results.continue' => 'Fortsett',
 ];

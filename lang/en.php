@@ -1264,4 +1264,7 @@ If you did not ask for this, ignore this email.',
     'home.new_blank_about' => 'Start from scratch: name it, add what you are rating, and pick the scale.',
     'home.templates_title' => 'Or start from a template',
     'home.new_intro' => 'Ready-made examples. Everything can be changed before you start.',
+    'results.place' => '{n}. place',
+    'results.winner' => 'And the winner is …',
+    'results.continue' => 'Continue',
 ];
