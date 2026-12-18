@@ -19,12 +19,12 @@ final class SystemCheck
         foreach (['pdo_sqlite', 'mbstring', 'sodium'] as $ext) {
             $add(t('sys.ext', ['ext' => $ext]), extension_loaded($ext) ? 'ok' : 'fail', extension_loaded($ext) ? '' : t('sys.ext_missing'));
         }
-        foreach (['gd', 'exif', 'intl'] as $ext) {
+        foreach (['gd', 'intl'] as $ext) {
             $add(t('sys.ext', ['ext' => $ext]), extension_loaded($ext) ? 'ok' : 'warn',
                 extension_loaded($ext) ? '' : t($ext === 'gd' ? 'sys.gd_missing' : 'sys.ext_optional'));
         }
         $upload = min(self::bytes((string) ini_get('upload_max_filesize')), self::bytes((string) ini_get('post_max_size')));
-        $add(t('sys.upload_size'), $upload >= 32 * 1024 * 1024 ? 'ok' : 'warn',
+        $add(t('sys.upload_size'), $upload >= 8 * 1024 * 1024 ? 'ok' : 'warn',
             t('sys.upload_size_detail', ['mb' => (int) round($upload / 1024 / 1024)]));
 
         $sqlite = (string) App::db()->value('SELECT sqlite_version()');

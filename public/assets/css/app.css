@@ -1709,9 +1709,11 @@ a.name-btn:hover { background: color-mix(in srgb, var(--c) 12%, var(--surface));
 .host-tools { margin-top: 24px; }
 .host-tools > summary { cursor: pointer; font-weight: 600; }
 .host-tools .stack { margin-top: 12px; }
-.item-status { margin: 0; padding-left: 1.4em; columns: 2 160px; }
-.item-status .is-current { font-weight: 700; color: var(--accent); }
-.item-status .is-done { color: var(--muted); }
+.play-items { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 4px 12px; counter-reset: st; }
+.play-items li { counter-increment: st; }
+.play-items li::before { content: counter(st) ". "; color: var(--muted); }
+.play-items .is-current { font-weight: 700; color: var(--accent); }
+.play-items .is-done { color: var(--muted); }
 .turn-card { border: 2px solid var(--accent); }
 
 /* Rating pad */
